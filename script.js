@@ -173,6 +173,7 @@ function bookTravel(event) {
     " | Date: " + booking.date +
     " | Passengers: " + booking.passengers;
 
+  sendBooking(booking);
   $("confirmDialog").showModal();
   bookingForm.reset();
   updateSummary();
@@ -294,3 +295,32 @@ showBookings();
 updateSummary();
 
 $("year").textContent = new Date().getFullYear();
+
+// Send booking details to the owner: email (FormSubmit) and WhatsApp
+function sendBooking(b) {
+  const text =
+    "New Wanderly Booking\n" +
+    "Booking ID: " + b.id + "\nName: " + b.name +
+    "\nEmail: " + b.email + "\nPhone: " + b.phone +
+    "\nDestination: " + b.destination + "\nDate: " + b.date +
+    "\nPassengers: " + b.passengers;
+
+  let link = $("waLink");
+  if (!link) {
+    link = document.createElement("a");
+    link.id = "waLink";
+    link.className = "primary-btn full-btn";
+    link.style.margin = "0 0 12px";
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Send on WhatsApp";
+    $("confirmBody").after(link);
+  }
+  link.href = "https://wa.me/918088140466?text=" + encodeURIComponent(text);
+
+  fetch("https://formsubmit.co/ajax/ravicharangowda27@gmail.com", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({ _subject: "New booking " + b.id, ...b })
+  }).catch(() => {});
+}
